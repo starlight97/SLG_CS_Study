@@ -10,8 +10,8 @@ Unity / .NET C# 게임 클라이언트 개발자 관점에서 GC, 메모리, 무
 |---|---|---|---|
 | 00 | [GC Foundations](Docs/00_GC_Foundations/) | GC 기본 개념, Unity Boehm GC, Generational GC, Write Barrier, 캐시미스 | ✅ 완료 |
 | 01 | [Struct vs Class + Boxing](Docs/01_NoAlloc_StructClass_Boxing/) | 값/참조 타입, 메모리 위치 규칙, Boxing 메커니즘과 회피, Mutable Struct 함정 | ✅ 완료 |
-| 02 | NoAlloc Tools (예정) | Object Pooling, `ref`/`in`/`out`, `Span<T>`, `stackalloc`, `ArrayPool<T>` | 🟡 다음 |
-| 03 | Closure & Async (예정) | 람다 캡처 함정, async/await 무할당 패턴, UniRx/R3 분석 | ⚪ 대기 |
+| 02 | [NoAlloc Tools](Docs/02_NoAlloc_Tools/) | Object Pooling, `ref`/`in`/`out`, `ref local`, `ref struct`, `Span<T>`, `stackalloc` | ✅ 완료 |
+| 03 | Closure & Async (예정) | 람다 캡처 함정, async/await 무할당 패턴, UniRx/R3 분석 | 🟡 다음 |
 | 04 | 심화 GC 이론 (선택) | Tri-color marking, Concurrent GC, .NET Server vs Workstation, ZGC | ⚪ 대기 |
 
 ---
@@ -65,4 +65,4 @@ SLG_CS_Study/
 
 ---
 
-마지막 업데이트: 2026-05-26
+마지막 업데이트: 2026-05-30

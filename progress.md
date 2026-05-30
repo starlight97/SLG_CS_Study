@@ -89,3 +89,47 @@
 ### 다음 세션 계획
 - 
 -->
+
+---
+
+## 📅 2026-05-30 — Session #3 (무할당 Ch.2 NoAlloc Tools)
+
+**소요 시간**: 1세션 (집중)  
+**산출물**: `Docs/02_NoAlloc_Tools/무할당코딩_Ch2.pdf` (9 페이지)
+
+### 핵심 학습
+
+#### Object Pooling
+- 목적: **GC 발동 자체 회피** (프레임 spike 방지). 부산물로 파편화 감소.
+- `Stack<T>` 기반인 이유: LIFO → 방금 반환한 객체 재사용 → 캐시 히트
+- 핵심 함정 3가지:
+    1. **State Leak**: 반환 객체가 이전 상태 유지 → onGet 콜백으로 자동 리셋 (Pool 책임)
+    2. **Double Return (Aliasing)**: 같은 객체 2번 반환 → collectionCheck(HashSet, 디버그)
+    3. **Ownership 누수**: 반환 후 외부가 계속 참조 → IDisposable/using 패턴
+- Unity 2021+ 내장 `ObjectPool<T>` (createFunc/actionOnGet/actionOnRelease/collectionCheck 등)
+
+#### ref / in / out
+- 본질: 셋 다 **변수의 주소(8B) 전달** → 복사 회피. 큰 struct(Matrix4x4=64B)에 유용.
+- `out`: 초기값X, 할당 전 읽기X, 쓰기 필수 (출력만)
+- `ref`: 초기값O, 읽기O, 쓰기O (입출력)
+- `in`: 초기값O, 읽기O, 쓰기X (readonly 입력만)
+- **in + readonly struct = 완전 무할당 콤보** (mutable struct + in은 방어적 복사 발생 가능)
+
+#### ref local / ref return / ref struct
+- `ref local` = 변수의 **별명(alias)**. 양쪽에 ref 키워드. mutable struct 배열 메서드 호출 함정 우회.
+- **ref local의 한계**: 지역적/일시적. 필드 저장X, 컬렉션X, return X(dangling). → class 대체 아님. Identity 필요하면 여전히 class.
+- 비유: ref local = "손가락질", class 참조 = "주소"
+- `ref struct` = 스택에만 사는 struct. 힙 가는 모든 길 차단 (클래스필드/배열/박싱/async X)
+
+#### Span<T>
+- 메모리 구간을 가리키는 **창문** (시작 주소 + 길이). 복사 없음.
+- **ref struct인 이유**: 스택 메모리를 가리킬 수 있는데, 힙에 저장돼 함수보다 오래 살면 dangling. ref struct로 라이프사이클을 스택 스코프에 묶어 방지.
+- 용례 3가지: Slicing(AsSpan), 문자열 파싱(ReadOnlySpan<char>, Substring 회피), stackalloc(스택 버퍼)
+- **stackalloc 주의**: 스택 1MB 제한 → 큰 크기는 StackOverflow(try-catch 불가, 즉사). 상한선 체크 패턴 필수.
+
+### 가장 인상 깊었던 부분
+ref struct가 왜 필요한지 → Span<T>의 dangling 안전성으로 연결되는 흐름. "라이프사이클을 타입 시스템으로 강제"한다는 개념. 그리고 ref local이 강력해도 class를 대체 못 하는 이유 (지역적이라 공유/영속 불가).
+
+### 다음 세션 계획
+**Ch.2 마무리 (선택)**: ArrayPool<T> / MemoryPool<T>
+**또는 Ch.3로**: Closures & Async (람다 캡처, async/await 숨은 할당, ValueTask)
